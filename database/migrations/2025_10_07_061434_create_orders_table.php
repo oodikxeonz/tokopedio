@@ -24,7 +24,9 @@ return new class extends Migration
         $table->string('kurir');
         $table->string('metode_pembayaran');
         $table->integer('total_harga')->nullable();
-        $table->enum('status', ['menunggu', 'diterima', 'ditolak'])->default('menunggu');
+        $table->enum('status', ['menunggu konfirmasi', 'menunggu', 'diterima', 'ditolak'])
+      ->default('menunggu konfirmasi');
+
         $table->timestamps();
     });
 }

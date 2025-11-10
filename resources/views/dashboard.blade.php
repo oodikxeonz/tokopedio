@@ -1,89 +1,107 @@
 <x-app-layout>
-  <div class="p-8 bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 min-h-screen">
+  <div class="p-8 bg-black min-h-screen text-gray-200">
 
     <!-- Header -->
-    <div class="p-6 rounded-2xl border border-purple-200 bg-white shadow-sm mb-10 text-center">
-      <h1 class="text-gray-800 text-3xl font-bold">
+    <div class="p-6 rounded-2xl border border-purple-700 bg-gray-900 shadow-sm mb-10 text-center">
+      <h1 class="text-purple-400 text-3xl font-bold">
         Selamat Datang, {{ Auth::user()->name }} 
       </h1>
-      <p class="text-gray-500 mt-2 text-sm">
+      <p class="text-gray-400 mt-2 text-sm">
         Temukan produk menarik dan pesan langsung dari toko kami
       </p>
     </div>
 
     <!-- Pencarian Produk -->
     <div class="max-w-3xl mx-auto mb-12">
-      <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-2 bg-white rounded-full shadow-md border border-purple-200 p-2">
-        <div class="flex items-center flex-grow px-3">
-          <i class="fa-solid fa-magnifying-glass text-gray-400 mr-3"></i>
-          <input 
-            type="text" 
-            name="search" 
-            placeholder="Cari produk berdasarkan nama..." 
-            value="{{ request('search') }}"
-            class="w-full bg-transparent text-sm focus:outline-none text-gray-700"
-          >
+      <div class="text-center mb-6">
+        <h2 class="text-2xl font-bold text-purple-400 mb-1">Cari Produk Impianmu ✨</h2>
+        <p class="text-gray-400 text-sm">Temukan produk terbaik dari toko kami hanya dengan sekali ketik</p>
+      </div>
+
+      <form action="{{ route('dashboard') }}" method="GET"
+            class="flex items-center gap-3 bg-gray-900 rounded-2xl shadow-lg border border-purple-700 px-4 py-3 transition duration-300 hover:shadow-purple-700/30">
+
+        <!-- Icon -->
+        <div class="flex items-center text-purple-400">
+          <i class="fa-solid fa-magnifying-glass text-lg"></i>
         </div>
-        <button 
-          type="submit" 
-          class="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-semibold rounded-full hover:from-purple-600 hover:to-pink-600 transition-all duration-300 shadow-md hover:shadow-lg">
+
+        <!-- Input -->
+        <input
+          type="text"
+          name="search"
+          placeholder="Cari berdasarkan nama produk..."
+          value="{{ request('search') }}"
+          class="w-full bg-transparent text-base text-gray-200 placeholder-gray-500 focus:outline-none"
+        >
+
+        <!-- Tombol -->
+        <button
+          type="submit"
+          class="flex items-center gap-2 px-6 py-2 bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold rounded-xl 
+                 transform hover:scale-105 transition duration-300 shadow-md">
+          <i class="fa-solid fa-search"></i>
           Cari
         </button>
       </form>
+
+      <!-- Animasi kecil di bawah form -->
+      <div class="flex justify-center mt-4">
+        <span class="text-xs text-gray-500 italic">
+          🔍 Gunakan kata kunci seperti <span class="text-purple-400 font-semibold">"tas"</span> atau <span class="text-purple-500 font-semibold">"sepatu"</span>
+        </span>
+      </div>
     </div>
 
     <!-- Grid Produk -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
       @forelse ($produk as $item)
-        <div class="relative group bg-white border border-purple-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        <div class="group relative rounded-xl bg-gray-900 shadow-md border border-gray-700 
+                    hover:shadow-purple-700/40 hover:-translate-y-1 transform transition duration-300 ease-in-out">
+            
+            <!-- Gambar Produk -->
+            <div class="aspect-square overflow-hidden rounded-t-xl bg-gray-800 relative">
+                @if($item->gambar)
+                    <img src="{{ asset('storage/produk-images/'.$item->gambar) }}" 
+                         alt="{{ $item->nama }}" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                @else
+                    <div class="w-full h-full flex items-center justify-center">
+                        <i class="fa-solid fa-image text-4xl text-gray-600"></i>
+                    </div>
+                @endif
 
-          <!-- Gambar Produk -->
-          <div class="relative w-full h-52 overflow-hidden">
-            @if ($item->gambar)
-              <img src="{{ asset('storage/produk-images/'.$item->gambar) }}" 
-                   alt="{{ $item->nama }}" 
-                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            @else
-              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-50 to-pink-50 text-gray-400 text-2xl">
-                <i class="fa-solid fa-box"></i>
-              </div>
-            @endif
-
-            <!-- Badge Status -->
-            <div class="absolute top-3 left-3">
-              <span class="text-xs px-3 py-1 rounded-full font-semibold 
-                {{ $item->status === 'aktif' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                {{ ucfirst($item->status) }}
-              </span>
+                <!-- Badge stok di pojok atas -->
+                <span class="absolute top-2 left-2 text-xs font-semibold px-2 py-1 rounded-full 
+                             bg-purple-800 text-purple-200 shadow">
+                    <i class="fa-solid fa-box"></i> {{ $item->stok }}
+                </span>
             </div>
 
-            <!-- Tombol Aksi (Hover) -->
-            <div class="absolute inset-0 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 flex justify-center items-center transition duration-300">
-              <a href="{{ route('order.show', $item->id) }}"
-                 class="px-5 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-lg shadow-md hover:from-purple-600 hover:to-pink-600 transition transform hover:scale-105">
-                Beli Produk
-              </a>
+            <!-- Info Produk -->
+            <div class="p-4">
+                <h2 class="font-semibold text-base text-purple-300 mb-2 line-clamp-1 flex items-center gap-1">
+                    <i class="fa-solid fa-tag text-purple-400"></i> {{ $item->nama }}
+                </h2>
+
+                <p class="text-purple-400 font-bold text-sm mb-2 flex items-center gap-1">
+                    <i class="fa-solid fa-money-bill-wave"></i> Rp {{ number_format($item->harga, 0, ',', '.') }}
+                </p>
+
+                <p class="text-xs text-gray-400 mb-4 flex items-center gap-1">
+                    <i class="fa-solid fa-boxes-stacked text-gray-500"></i> Stok: {{ $item->stok }}
+                </p>
+
+                <!-- Tombol -->
+                <a href="{{ route('order.show', $item->id) }}" 
+                   class="flex items-center justify-center gap-2 w-full bg-purple-700 hover:bg-purple-800 
+                          text-white py-2 rounded-lg font-semibold shadow-md transition">
+                    <i class="fa-solid fa-cart-shopping"></i> Beli Sekarang
+                </a>
             </div>
-          </div>
-
-          <!-- Info Produk -->
-          <div class="p-5">
-            <h3 class="font-semibold text-gray-800 text-lg mb-1 group-hover:text-purple-600 transition">
-              {{ $item->nama }}
-            </h3>
-
-            <p class="text-purple-600 font-bold text-base">
-              Rp {{ number_format($item->harga, 0, ',', '.') }}
-            </p>
-
-            <div class="flex justify-between items-center mt-3">
-              <span class="text-gray-500 text-sm">{{ $item->stok }} stok</span>
-              <span class="text-sm text-gray-400 italic">ID: {{ $item->id }}</span>
-            </div>
-          </div>
         </div>
       @empty
-        <div class="col-span-full text-center py-16 text-gray-400 italic">
+        <div class="col-span-full text-center py-16 text-gray-500 italic">
           Belum ada produk tersedia 
         </div>
       @endforelse

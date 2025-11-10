@@ -59,7 +59,7 @@ class OrderController extends Controller
                 'kurir' => $data['kurir'],
                 'metode_pembayaran' => $data['metode_pembayaran'],
                 'total_harga' => $total_harga,
-                'status' => 'menunggu konfirmasi',
+                'status' => 'menunggu', 
             ]);
 
             // Kurangi stok produk

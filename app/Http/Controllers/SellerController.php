@@ -13,8 +13,8 @@ class SellerController extends Controller
      */
     public function index()
     {
-      $produk = Produk::all(); // ambil semua produk
-        return view('seller.index', compact('produk'));
+      $produks = Produk::all(); // ambil semua produk
+        return view('seller.index', compact('produks'));
 
     }
 
